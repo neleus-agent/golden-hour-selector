@@ -11,7 +11,7 @@ export function registerListDevices(
 ): void {
   server.tool(
     "list_devices",
-    "List the available Spotify Connect devices (id, name, type, is_active, volume_pct). Use to discover device names — e.g. linked Sonos rooms — before playing or transferring to one.",
+    "List the available Spotify Connect devices (id, name, type, is_active, volume_pct). Use to discover device names — e.g. linked smart speakers — before playing or transferring to one.",
     {},
     async () => {
       const result = await listDevices({ api: await getApi() });

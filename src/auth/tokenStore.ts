@@ -43,8 +43,13 @@ export class TokenStore {
    */
   async save(token: StoredToken): Promise<void> {
     // 0o700 dir / 0o600 file: the rotating refresh token is owner-only on POSIX (no-op on Windows).
+    // mkdir's mode only applies to a NEW folder, so tighten an existing one too; and remove a stale tmp,
+    // because open() keeps the permissions of a file that already exists. Keep SPOTIFY_TOKEN_PATH inside
+    // your user profile: on Windows the file inherits that folder's access rights.
     await mkdir(dirname(this.path), { recursive: true, mode: 0o700 });
+    try { await chmod(dirname(this.path), 0o700); } catch { /* best-effort */ }
     const tmp = `${this.path}.tmp`;
+    try { await unlink(tmp); } catch { /* none left over */ }
     const body = JSON.stringify(token, null, 2);
     const fh = await open(tmp, "w", 0o600);
     try {

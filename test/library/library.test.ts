@@ -42,7 +42,7 @@ const track = (id: string, artistId: string, extra: object = {}) => ({
   id: ID(id), uri: `spotify:track:${ID(id)}`, name: `Song ${id}`, type: "track", duration_ms: 185_000, explicit: false,
   artists: [{ id: ID(artistId), name: `Artist ${artistId}` }],
   album: { name: "Album, \"Live\"", album_type: "album", release_date: "1999-03-01" },
-  external_ids: { isrc: `NL${id}` }, ...extra,
+  external_ids: { isrc: `XX${id}` }, ...extra,
 });
 
 describe("csv", () => {
@@ -64,7 +64,7 @@ describe("keyName", () => {
 describe("playlists", () => {
   it("parses ids from URI and URL", () => {
     expect(parsePlaylistId(`spotify:playlist:${ID("a")}`)).toBe(ID("a"));
-    expect(parsePlaylistId(`https://open.spotify.com/intl-nl/playlist/${ID("a")}?si=x`)).toBe(ID("a"));
+    expect(parsePlaylistId(`https://open.spotify.com/intl-de/playlist/${ID("a")}?si=x`)).toBe(ID("a"));
     expect(parsePlaylistId("Running")).toBeNull();
   });
 
@@ -116,7 +116,7 @@ describe("exportLibrary", () => {
       },
       [`/playlists/${ID("b")}/items?limit=50&additional_types=track,episode`]: new SpotifyError(403, "FORBIDDEN", "forbidden"),
       [`/audio-features?ids=${ID("l")},${ID("t")}`]: new SpotifyError(403, "FORBIDDEN", "forbidden"),
-      [`/artists/${ID("x")}`]: { genres: ["nederpop", "dance"] },
+      [`/artists/${ID("x")}`]: { genres: ["synthpop", "dance"] },
     });
     const dir = await mkdtemp(join(tmpdir(), "spx-"));
     const s = await exportLibrary(http, { outDir: dir, genreDelayMs: 0 });
@@ -130,7 +130,7 @@ describe("exportLibrary", () => {
     const lines = csv.replace("\uFEFF", "").trim().split("\r\n");
     expect(lines[0].startsWith("playlist,playlist_id,position,added_at,track,artists,album")).toBe(true);
     expect(lines[1]).toContain('Liked Songs,liked,1,2026-01-01T00:00:00Z,Song l,Artist x,"Album, ""Live""",album,1999-03-01,1999,3:05');
-    expect(lines[1]).toContain("nederpop; dance");
+    expect(lines[1]).toContain("synthpop; dance");
     const pls = await readFile(join(dir, "playlists.csv"), "utf8");
     expect(pls).toContain("skipped: not yours");
   });
@@ -146,7 +146,7 @@ describe("genre pass under a long rate limit", () => {
       },
       [`/audio-features?ids=${ID("t")},${ID("u")}`]: new SpotifyError(403, "FORBIDDEN", "forbidden"),
       [`/artists/${ID("x")}`]: { genres: ["jazz"] },
-      [`/artists/${ID("y")}`]: new RateLimitedError(86_156, "GET /artists"),
+      [`/artists/${ID("y")}`]: new RateLimitedError(86_400, "GET /artists"),
     };
     const dir = await mkdtemp(join(tmpdir(), "spx-"));
     const cachePath = join(dir, "cache.json");
@@ -169,7 +169,7 @@ describe("genre pass under a long rate limit", () => {
 
 describe("SpotifyHttp", () => {
   it("fails fast on a Retry-After longer than it will wait", async () => {
-    const http = new SpotifyHttp(tokens, { fetchImpl: (async () => new Response("{}", { status: 429, headers: { "retry-after": "86156" } })) as typeof fetch, sleep: async () => { throw new Error("should not sleep"); } });
+    const http = new SpotifyHttp(tokens, { fetchImpl: (async () => new Response("{}", { status: 429, headers: { "retry-after": "86400" } })) as typeof fetch, sleep: async () => { throw new Error("should not sleep"); } });
     await expect(http.get("/artists/x")).rejects.toBeInstanceOf(RateLimitedError);
   });
 

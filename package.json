@@ -1,6 +1,6 @@
 {
   "name": "@neleus/golden-hour-selector",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Golden Hour Selector: a free, local dashboard of your whole listening life for Spotify (history import, free enrichment, 127.0.0.1 dashboard). Includes an MCP server for Spotify.",
   "license": "MIT",
   "private": true,
@@ -30,15 +30,15 @@
     "hooks": "node scripts/install-hooks.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.27.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@spotify/web-api-ts-sdk": "^1.2.0",
-    "zod": "^3.24.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "tsup": "^8.0.0",
     "typescript": "^5.7.0",
-    "vitest": "^3.0.0"
+    "vitest": "^4.1.12"
   },
   "engines": {
     "node": ">=20.0.0"

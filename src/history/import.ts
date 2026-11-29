@@ -81,7 +81,7 @@ export interface TrackAgg {
   years: Map<string, number>;
 }
 
-/** Fold streams into per-track aggregates (same semantics as the original reference script). */
+/** Fold streams into per-track aggregates (one row per track, plays and minutes summed). */
 export function aggregate(streams: Iterable<Stream>, agg = new Map<string, TrackAgg>()): Map<string, TrackAgg> {
   for (const s of streams) {
     let a = agg.get(s.uri);

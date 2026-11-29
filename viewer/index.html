@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Library Overview</title>
 <!-- Golden Hour Selector viewer (@neleus/golden-hour-selector). MIT. Fully offline: the CSV is read in your browser and never uploaded. -->
 <style>
@@ -160,7 +161,9 @@ function parseCsv(text) {
   }
   if (f !== "" || r.length) { r.push(f); recs.push(r); }
   const [h = [], ...body] = recs.filter((x) => !(x.length === 1 && x[0] === ""));
-  return body.map((x) => Object.fromEntries(h.map((k, i) => [k, x[i] ?? ""])));
+  // A leading ' before = + - @ is the exporter's spreadsheet-formula guard: show the real name.
+  const ug = (v) => (v.length > 1 && v[0] === "'" && /^[=+\-@\t\r]/.test(v.slice(1)) ? v.slice(1) : v);
+  return body.map((x) => Object.fromEntries(h.map((k, i) => [k, ug(x[i] ?? "")])));
 }
 
 // ---- helpers ----------------------------------------------------------------

@@ -4,6 +4,9 @@ import { readFile } from "node:fs/promises";
 /** Loopback only. The dashboard is never reachable from another machine. */
 export const DASHBOARD_HOST = "127.0.0.1";
 
+/** The viewer is one self-contained page: inline script and style, and it fetches only its own data.csv. */
+const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
 /**
  * Serve the offline viewer and (optionally) one CSV. Exactly two routes: `/` (the page) and `/data.csv`.
  * The Host header must be the loopback address we listen on, so a web page that DNS-rebinds its name to
@@ -16,7 +19,12 @@ export async function startDashboard(opts: { page: string; csv?: string; port?: 
     if (!okHosts.includes(String(req.headers.host))) { res.writeHead(403).end("forbidden"); return; }
     if (req.method !== "GET") { res.writeHead(405).end(); return; }
     const path = (req.url ?? "/").split("?")[0];
-    const common = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
+    const common = {
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": CSP,
+      "Referrer-Policy": "no-referrer",
+    };
     try {
       if (path === "/" || path === "/index.html") {
         res.writeHead(200, { ...common, "Content-Type": "text/html; charset=utf-8" }).end(await readFile(opts.page));

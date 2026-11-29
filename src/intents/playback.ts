@@ -48,7 +48,7 @@ export type SearchResult = SearchOk | IntentErr;
 
 /**
  * Search Spotify for tracks by name and return the top matches WITHOUT playing. Used to resolve a song name
- * to a spotify: URI (e.g. to then play it on a Sonos room via mcp-sonos, which can't reach Spotify's API).
+ * to a spotify: URI (e.g. to hand it to another player or a speaker system that takes Spotify URIs).
  */
 export async function searchTracks(deps: IntentDeps, query: string): Promise<SearchResult> {
   try {
@@ -103,7 +103,7 @@ async function snapshot(deps: IntentDeps): Promise<NowPlaying> {
   return toNowPlaying(state, deps.now);
 }
 
-/** List the available Spotify Connect devices as serialisable summaries (lets us see e.g. Sonos rooms). */
+/** List the available Spotify Connect devices as serialisable summaries (lets us see e.g. smart speakers). */
 export async function listDevices(deps: IntentDeps): Promise<DevicesResult> {
   try {
     const devices = await withRateLimit(() => deps.api.player.getAvailableDevices(), deps.retry);

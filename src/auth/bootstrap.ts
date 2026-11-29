@@ -96,16 +96,17 @@ export async function bootstrapAuth(config: AppConfig, store: TokenStore): Promi
         const err = reqUrl.searchParams.get("error");
         const returnedState = reqUrl.searchParams.get("state");
         const returnedCode = reqUrl.searchParams.get("code");
-        if (err) {
-          res.writeHead(400, { "content-type": "text/html" }).end(`<h1>Authorization failed</h1><p>${err}</p>`);
-          server.close();
-          done(() => reject(new Error(`Authorization denied: ${err}`)));
-          return;
-        }
+        // A request without our state is not Spotify's redirect (another page can hit this port too):
+        // refuse it and keep waiting, so it can neither inject a code nor abort the real consent.
         if (returnedState !== state) {
           res.writeHead(400, { "content-type": "text/html" }).end("<h1>State mismatch</h1>");
+          return;
+        }
+        if (err) {
+          const safe = err.slice(0, 200).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+          res.writeHead(400, { "content-type": "text/html" }).end(`<h1>Authorization failed</h1><p>${safe}</p>`);
           server.close();
-          done(() => reject(new Error("OAuth state mismatch — possible CSRF; aborted.")));
+          done(() => reject(new Error(`Authorization denied: ${err.slice(0, 200)}`)));
           return;
         }
         if (!returnedCode) {

@@ -13,7 +13,7 @@ export function registerTransfer(
 ): void {
   server.tool(
     "transfer",
-    "Move playback to a Spotify Connect device by name (case-insensitive partial match, e.g. a Sonos room like 'kitchen'). Returns now_playing.",
+    "Move playback to a Spotify Connect device by name (case-insensitive partial match, e.g. a speaker like 'kitchen'). Returns now_playing.",
     {
       device: z.string().describe("Device name to transfer playback to (partial match), e.g. Kitchen, Bedroom"),
       play: z.boolean().optional().describe("Start playing on the target device (default true)"),

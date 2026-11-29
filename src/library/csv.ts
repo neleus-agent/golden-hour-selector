@@ -1,8 +1,21 @@
-/** RFC 4180 CSV: quote a field when it holds the delimiter, a quote, or a line break; double inner quotes. */
+/** A spreadsheet treats a cell that starts with one of these as a formula. */
+const FORMULA_START = /^[=+\-@\t\r]/;
+
+/**
+ * RFC 4180 CSV: quote a field when it holds the delimiter, a quote, or a line break; double inner quotes.
+ * A value a spreadsheet would run as a formula (a track named `=HYPERLINK(...)`) gets a leading `'`, which
+ * Excel and LibreOffice show as plain text; parseCsv removes it again, so our own files round-trip.
+ */
 export function csvField(v: unknown): string {
   if (v === null || v === undefined) return "";
-  const s = String(v);
+  let s = String(v);
+  if (FORMULA_START.test(s)) s = "'" + s;
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+/** Undo csvField's formula guard. */
+export function unguard(f: string): string {
+  return f.length > 1 && f[0] === "'" && FORMULA_START.test(f.slice(1)) ? f.slice(1) : f;
 }
 
 /** Header + rows as CSV text with CRLF line ends and a UTF-8 BOM (so Excel reads accents correctly). */
@@ -34,5 +47,5 @@ export function parseCsv(text: string): { headers: string[]; rows: Record<string
   }
   if (field !== "" || rec.length) { rec.push(field); records.push(rec); }
   const [headers = [], ...body] = records.filter((r) => !(r.length === 1 && r[0] === ""));
-  return { headers, rows: body.map((r) => Object.fromEntries(headers.map((h, i) => [h, r[i] ?? ""]))) };
+  return { headers, rows: body.map((r) => Object.fromEntries(headers.map((h, i) => [h, unguard(r[i] ?? "")]))) };
 }

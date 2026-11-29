@@ -110,13 +110,13 @@ describe("public gate", { timeout: 30_000 }, () => {
 
   it("inside a larger repository it checks only its own folder", () => {
     const dir = repo();
-    const pkg = join(dir, "catalogue", "connectors", "demo");
+    const pkg = join(dir, "packages", "tools", "demo");
     mkdirSync(pkg, { recursive: true });
     writeFileSync(join(pkg, "README.md"), "# pkg\n");
     writeFileSync(join(dir, "elsewhere.csv"), "a,b\r\n");
-    commit(dir, "monorepo");
+    commit(dir, "larger repo");
     const ok = gate(pkg);
-    expect(ok.out).toContain("folder catalogue/connectors/demo");
+    expect(ok.out).toContain("folder packages/tools/demo");
     expect(ok.ok).toBe(true);
     writeFileSync(join(pkg, "export.csv"), "a,b\r\n");
     commit(dir, "leak in pkg");

@@ -13,7 +13,7 @@ export function registerPlayMood(
 ): void {
   server.tool(
     "play_mood",
-    "Play music matching a mood (e.g. focus, chill, energetic, happy). Plays on the active device, or on a named device (e.g. a Sonos room) when 'device' is given. Falls back to search on an unknown mood.",
+    "Play music matching a mood (e.g. focus, chill, energetic, happy). Plays on the active device, or on a named device (e.g. a smart speaker) when 'device' is given. Falls back to search on an unknown mood.",
     {
       mood: z.string().describe("Mood word, e.g. focus, chill, energetic, party, sleep"),
       device: z

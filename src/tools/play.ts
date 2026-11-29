@@ -13,7 +13,7 @@ export function registerPlay(
 ): void {
   server.tool(
     "play",
-    "Search Spotify for a track by name and start playing it. Plays on the active device, or on a named device (e.g. a Sonos room) when 'device' is given. Returns the now_playing state.",
+    "Search Spotify for a track by name and start playing it. Plays on the active device, or on a named device (e.g. a smart speaker) when 'device' is given. Returns the now_playing state.",
     {
       query: z.string().describe("Track name (and optionally artist) to search and play"),
       device: z

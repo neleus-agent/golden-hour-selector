@@ -4,7 +4,7 @@
 //
 //   node scripts/public-gate.mjs [--root DIR]
 //
-// Checks, scoped to this package's folder (works at the root of the standalone repo and inside a monorepo):
+// Checks, scoped to this package's folder (works at the root of the standalone repo and inside a larger repository):
 //   1. no tracked file, and no file anywhere in git history, has a data-export name (csv, zip, tsv, Spotify
 //      export names, caches, .env, token files);
 //   2. no tracked file contains a network address (loopback and documentation ranges allowed) or a

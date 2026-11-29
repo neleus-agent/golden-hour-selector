@@ -6,7 +6,7 @@ const deviceList = (active = true) => ({
   devices: [{ id: "dev-1", is_active: active, is_private_session: false, is_restricted: false, name: "Desk", type: "Computer", volume_percent: 40 }],
 });
 
-/** A multi-device list incl. case-variant + Sonos-room style names. */
+/** A multi-device list incl. case-variant + speaker-style names. */
 const multiDeviceList = () => ({
   devices: [
     { id: "dev-laptop", is_active: true, is_private_session: false, is_restricted: false, name: "OFFICE-LAPTOP", type: "Computer", volume_percent: 60 },
@@ -58,12 +58,12 @@ describe("search (name → URI, no play)", () => {
   it("returns top track hits with uris and does not play", async () => {
     const api = mockApi({
       search: vi.fn(async () => ({
-        tracks: { items: [{ uri: "spotify:track:abc", name: "Children of the Grave", artists: [{ name: "Black Sabbath" }], album: { name: "Master of Reality" } }] },
+        tracks: { items: [{ uri: "spotify:track:abc", name: "Engines at Dusk", artists: [{ name: "Iron Orchard" }], album: { name: "Made Up Album" } }] },
       })),
     });
     const r = await searchTracks({ api }, "children of the grave");
     expect(r.ok).toBe(true);
-    if (r.ok) expect(r.results[0]).toMatchObject({ uri: "spotify:track:abc", artist: "Black Sabbath", album: "Master of Reality" });
+    if (r.ok) expect(r.results[0]).toMatchObject({ uri: "spotify:track:abc", artist: "Iron Orchard", album: "Made Up Album" });
     expect(api.player.startResumePlayback as ReturnType<typeof vi.fn>).not.toHaveBeenCalled();
   });
   it("returns NOT_FOUND on a search miss", async () => {

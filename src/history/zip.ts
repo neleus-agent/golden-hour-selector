@@ -3,9 +3,11 @@ import { inflateRawSync } from "node:zlib";
 /**
  * Minimal in-memory ZIP reader: enough for Spotify's `my_spotify_data.zip` (stored or deflated entries,
  * no encryption). Entries are read into memory only; nothing is extracted to disk.
- * ponytail: no ZIP64 (archives or entries over 4 GB). Spotify's export is far smaller; if one ever is
+ * Not supported: ZIP64 (archives or entries over 4 GB). Spotify's export is far smaller; if one ever is
  * bigger, the error says to unzip it and pass the folder instead.
  */
+const MAX_ENTRY_BYTES = 256 * 2 ** 20; // one Streaming_History JSON is a few MB
+const MAX_TOTAL_BYTES = 1024 * 2 ** 20;
 export function readZipEntries(buf: Buffer, want: (name: string) => boolean): { name: string; data: Buffer }[] {
   const EOCD = 0x06054b50;
   let eocd = -1;
@@ -17,7 +19,9 @@ export function readZipEntries(buf: Buffer, want: (name: string) => boolean): { 
   let p = buf.readUInt32LE(eocd + 16);
   if (count === 0xffff || p === 0xffffffff) throw new Error("ZIP64 archive: unzip it first and pass the folder");
   const out: { name: string; data: Buffer }[] = [];
+  let total = 0;
   for (let n = 0; n < count; n++) {
+    const p0 = p;
     if (buf.readUInt32LE(p) !== 0x02014b50) throw new Error("corrupt zip central directory");
     const method = buf.readUInt16LE(p + 10);
     const compSize = buf.readUInt32LE(p + 20);
@@ -33,7 +37,17 @@ export function readZipEntries(buf: Buffer, want: (name: string) => boolean): { 
     const start = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28);
     const raw = buf.subarray(start, start + compSize);
     if (method === 0) out.push({ name, data: Buffer.from(raw) });
-    else if (method === 8) out.push({ name, data: inflateRawSync(raw) });
+    else if (method === 8) {
+      // A crafted archive can claim a small entry and inflate to gigabytes: cap what we will unpack.
+      if (buf.readUInt32LE(p0 + 24) > MAX_ENTRY_BYTES) throw new Error(`zip entry ${name} is too large to read in memory: unzip it first and pass the folder`);
+      try {
+        out.push({ name, data: inflateRawSync(raw, { maxOutputLength: MAX_ENTRY_BYTES }) });
+      } catch {
+        throw new Error(`zip entry ${name} could not be inflated within ${MAX_ENTRY_BYTES / 2 ** 20} MB: unzip it first and pass the folder`);
+      }
+      total += out[out.length - 1].data.length;
+      if (total > MAX_TOTAL_BYTES) throw new Error(`zip holds more than ${MAX_TOTAL_BYTES / 2 ** 20} MB of history: unzip it first and pass the folder`);
+    }
     else throw new Error(`unsupported zip compression method ${method} for ${name}: unzip it first and pass the folder`);
   }
   return out;

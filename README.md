@@ -272,9 +272,8 @@ serves the same page on `127.0.0.1` and loads the file for you.
 
 ## Use inside Neleus
 
-Neleus uses this server as one of its connectors. The free Neleus Client
-edition ships without it; to add it, build it and register it as an MCP server
-like any other client would.
+Neleus can use this server as one of its connectors: build it and register it
+as an MCP server like any other client would.
 
 ## Development
 

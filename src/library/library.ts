@@ -171,7 +171,7 @@ export async function createPlaylist(
   });
   const wantPublic = opts.public ?? false;
   let isPublic = p.public ?? null;
-  // Observed 2026-11-18: POST /me/playlists ignores `public: false` and creates a PUBLIC playlist, and a
+  // Observed: POST /me/playlists ignores `public: false` and creates a PUBLIC playlist, and a
   // follow-up PUT is accepted (200) without effect. Try once, then report what Spotify actually holds.
   if (isPublic !== wantPublic) {
     await setPlaylistPublic(http, p.id, wantPublic);

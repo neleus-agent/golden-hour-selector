@@ -12,7 +12,7 @@ export function registerSearch(
 ): void {
   server.tool(
     "search",
-    "Search Spotify for tracks by name and return the top matches with their spotify: URIs. Does NOT play — use to resolve a song name to a URI (e.g. to then play it on a Sonos room via mcp-sonos).",
+    "Search Spotify for tracks by name and return the top matches with their spotify: URIs. Does NOT play — use to resolve a song name to a URI (e.g. to hand it to another player that takes Spotify URIs).",
     { query: z.string().describe("Track name (and optionally artist) to search for") },
     async (args) => {
       const result = await searchTracks({ api: await getApi() }, args.query);

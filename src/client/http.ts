@@ -54,6 +54,10 @@ export class SpotifyHttp implements Http {
 
   private async request<T>(method: string, pathOrUrl: string, body?: unknown): Promise<T> {
     const url = pathOrUrl.startsWith("http") ? pathOrUrl : `${API_BASE}${pathOrUrl}`;
+    // The bearer token goes to Spotify's API and nowhere else (absolute URLs are Spotify's own `next` links).
+    if (!url.startsWith(`${API_BASE}/`) && !url.startsWith(`${API_BASE}?`)) {
+      throw new Error(`refusing to send the Spotify token to ${url.split("?")[0]}`);
+    }
     for (let attempt = 0; ; attempt++) {
       const { access_token } = await this.tokens.getOrCreateAccessToken();
       const res = await this.fetchImpl(url, {
